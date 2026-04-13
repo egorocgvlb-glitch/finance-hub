@@ -105,7 +105,6 @@ export default function CalendarPage() {
             transactions={transactions}
             selectedDate={selectedDate}
             onSelectDate={setSelectedDate}
-            locale={locale}
           />
 
           <BudgetCard

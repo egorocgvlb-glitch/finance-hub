@@ -1,20 +1,19 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Transaction, toDateString, formatCurrency } from "@/lib/storage";
+import { useLanguage } from "@/lib/LanguageContext";
+import { LOCALE_MAP } from "@/lib/i18n";
 
 interface CalendarViewProps {
   transactions: Transaction[];
   selectedDate: string;
   onSelectDate: (date: string) => void;
-  locale?: string;
 }
 
-export function CalendarView({
-  transactions,
-  selectedDate,
-  onSelectDate,
-  locale = "en-US",
-}: CalendarViewProps) {
+export function CalendarView({ transactions, selectedDate, onSelectDate }: CalendarViewProps) {
+  const { language } = useLanguage();
+  const locale = LOCALE_MAP[language];
+
   const today = new Date();
   const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
 
@@ -25,6 +24,13 @@ export function CalendarView({
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
   const monthName = viewDate.toLocaleDateString(locale, { month: "long", year: "numeric" });
+
+  // Generate locale-aware weekday abbreviations using Intl — no hardcoded strings
+  // Jan 7, 2024 is a Sunday, so Jan 7-13 covers Su through Sa
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(2024, 0, 7 + i);
+    return date.toLocaleDateString(locale, { weekday: "short" });
+  });
 
   const transactionsByDate: Record<string, { income: number; expense: number }> = {};
   for (const t of transactions) {
@@ -38,8 +44,6 @@ export function CalendarView({
 
   const prevMonth = () => setViewDate(new Date(year, month - 1, 1));
   const nextMonth = () => setViewDate(new Date(year, month + 1, 1));
-
-  const days = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
   const cells: (number | null)[] = [
     ...Array(firstDay).fill(null),
@@ -69,8 +73,8 @@ export function CalendarView({
       </div>
 
       <div className="grid grid-cols-7 border-b border-border">
-        {days.map((d) => (
-          <div key={d} className="text-center py-2 text-xs font-medium text-muted-foreground">
+        {days.map((d, i) => (
+          <div key={i} className="text-center py-2 text-xs font-medium text-muted-foreground truncate px-0.5">
             {d}
           </div>
         ))}
@@ -116,7 +120,7 @@ export function CalendarView({
               {dayData && dayData.expense > 0 && (
                 <div className="absolute bottom-0 left-0 right-0 px-0.5">
                   <div className={`text-[8px] truncate text-center leading-tight ${isSelected ? "text-white/70" : "text-red-500"}`}>
-                    -{formatCurrency(dayData.expense).replace("$", "$")}
+                    -{formatCurrency(dayData.expense)}
                   </div>
                 </div>
               )}

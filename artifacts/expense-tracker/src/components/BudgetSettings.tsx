@@ -133,7 +133,7 @@ export function BudgetSettings({
 
           <div>
             <h3 className="text-sm font-medium mb-3 text-muted-foreground uppercase tracking-wide">
-              Language
+              {t.languageLabel}
             </h3>
             <div className="flex items-center gap-2">
               <LanguageSwitcher />

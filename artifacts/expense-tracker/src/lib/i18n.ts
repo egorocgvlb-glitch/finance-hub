@@ -83,6 +83,9 @@ export interface Translations {
 
   noExpenseData: string;
 
+  ofAmount: (amount: string) => string;
+  languageLabel: string;
+
   categories: Record<string, string>;
 }
 
@@ -152,6 +155,9 @@ const ru: Translations = {
   goalReachedShort: "Цель достигнута!",
 
   noExpenseData: "Нет данных о расходах",
+
+  ofAmount: (amount) => `из ${amount}`,
+  languageLabel: "Язык",
 
   categories: {
     Groceries: "Продукты",
@@ -234,6 +240,9 @@ const en: Translations = {
 
   noExpenseData: "No expense data to display",
 
+  ofAmount: (amount) => `of ${amount}`,
+  languageLabel: "Language",
+
   categories: {
     Groceries: "Groceries",
     Bills: "Bills",
@@ -314,6 +323,9 @@ const ka: Translations = {
   goalReachedShort: "მიზანი მიღწეულია!",
 
   noExpenseData: "ხარჯების მონაცემები არ არის",
+
+  ofAmount: (amount) => `${amount}-დან`,
+  languageLabel: "ენა",
 
   categories: {
     Groceries: "პროდუქტები",
@@ -396,6 +408,9 @@ const es: Translations = {
 
   noExpenseData: "Sin datos de gastos",
 
+  ofAmount: (amount) => `de ${amount}`,
+  languageLabel: "Idioma",
+
   categories: {
     Groceries: "Abarrotes",
     Bills: "Facturas",
@@ -476,6 +491,9 @@ const de: Translations = {
   goalReachedShort: "Ziel erreicht!",
 
   noExpenseData: "Keine Ausgabendaten",
+
+  ofAmount: (amount) => `von ${amount}`,
+  languageLabel: "Sprache",
 
   categories: {
     Groceries: "Lebensmittel",

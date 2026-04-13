@@ -42,7 +42,7 @@ export function SavingsJarCard({ jar }: SavingsJarCardProps) {
             {formatCurrency(jar.current)}
           </span>
           <span className="text-sm text-muted-foreground">
-            of {formatCurrency(jar.goal)}
+            {t.ofAmount(formatCurrency(jar.goal))}
           </span>
         </div>
 

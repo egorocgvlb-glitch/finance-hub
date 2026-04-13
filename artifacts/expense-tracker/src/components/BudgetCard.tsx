@@ -74,7 +74,7 @@ export function BudgetCard({ budget, transactions, month, year }: BudgetCardProp
             {formatCurrency(totalSpent)}
           </span>
           <span className="text-sm text-muted-foreground">
-            of {formatCurrency(budget.monthly)}
+            {t.ofAmount(formatCurrency(budget.monthly))}
           </span>
         </div>
 
