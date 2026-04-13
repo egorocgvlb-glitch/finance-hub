@@ -25,3 +25,23 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Artifacts
+
+### expense-tracker (React + Vite)
+- **Preview path**: `/`
+- **Purpose**: Mobile-first expense tracker with localStorage persistence
+- **Features**:
+  - Calendar view with per-day income/expense indicators
+  - Add income and expenses with categories
+  - Click any day to see that day's transactions
+  - Monthly budget tracking with progress bar
+  - Pie chart showing spending by category (Insights tab)
+  - Savings jar with progress tracking
+  - Four pages: Calendar, All Transactions, Insights, Savings
+- **Data storage**: localStorage (no backend needed)
+- **Key files**:
+  - `src/lib/storage.ts` — all localStorage CRUD operations and types
+  - `src/hooks/useTransactions.ts` — transaction state hook
+  - `src/components/` — CalendarView, AddTransactionModal, TransactionList, SpendingPieChart, BudgetCard, SavingsJarCard, BudgetSettings, BottomNav
+  - `src/pages/` — CalendarPage, TransactionsPage, InsightsPage, SavingsPage
