@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useTransactions } from "@/hooks/useTransactions";
 import { SpendingPieChart } from "@/components/SpendingPieChart";
-import { formatCurrency, toDateString } from "@/lib/storage";
+import { formatCurrency } from "@/lib/storage";
 import { TrendingUp, TrendingDown, DollarSign } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
+import { LOCALE_MAP } from "@/lib/i18n";
 
 function getMonthRange(year: number, month: number) {
   const start = `${year}-${String(month + 1).padStart(2, "0")}-01`;
@@ -11,6 +13,7 @@ function getMonthRange(year: number, month: number) {
 }
 
 export default function InsightsPage() {
+  const { t, language } = useLanguage();
   const today = new Date();
   const [selectedMonth, setSelectedMonth] = useState(today.getMonth());
   const [selectedYear, setSelectedYear] = useState(today.getFullYear());
@@ -19,15 +22,15 @@ export default function InsightsPage() {
 
   const { start, end } = getMonthRange(selectedYear, selectedMonth);
   const monthTransactions = transactions.filter(
-    (t) => t.date >= start && t.date <= end
+    (tr) => tr.date >= start && tr.date <= end
   );
 
   const totalIncome = monthTransactions
-    .filter((t) => t.type === "income")
-    .reduce((s, t) => s + t.amount, 0);
+    .filter((tr) => tr.type === "income")
+    .reduce((s, tr) => s + tr.amount, 0);
   const totalExpense = monthTransactions
-    .filter((t) => t.type === "expense")
-    .reduce((s, t) => s + t.amount, 0);
+    .filter((tr) => tr.type === "expense")
+    .reduce((s, tr) => s + tr.amount, 0);
   const net = totalIncome - totalExpense;
 
   const prevMonth = () => {
@@ -47,10 +50,11 @@ export default function InsightsPage() {
     }
   };
 
-  const monthLabel = new Date(selectedYear, selectedMonth).toLocaleDateString(
-    "en-US",
-    { month: "long", year: "numeric" }
-  );
+  const locale = LOCALE_MAP[language];
+  const monthLabel = new Date(selectedYear, selectedMonth).toLocaleDateString(locale, {
+    month: "long",
+    year: "numeric",
+  });
 
   const isFuture =
     selectedYear > today.getFullYear() ||
@@ -60,7 +64,7 @@ export default function InsightsPage() {
     <div className="min-h-screen bg-background">
       <div className="max-w-md mx-auto pb-24">
         <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border px-4 py-3">
-          <h1 className="text-lg font-bold">Insights</h1>
+          <h1 className="text-lg font-bold">{t.insights}</h1>
         </div>
 
         <div className="p-4 space-y-4">
@@ -87,7 +91,7 @@ export default function InsightsPage() {
             <div className="bg-emerald-50 dark:bg-emerald-500/10 rounded-2xl border border-emerald-200 dark:border-emerald-500/20 p-3">
               <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 mb-1.5">
                 <TrendingUp size={13} />
-                <span className="text-xs font-medium">Income</span>
+                <span className="text-xs font-medium">{t.incomeLabel}</span>
               </div>
               <div
                 data-testid="insights-total-income"
@@ -99,7 +103,7 @@ export default function InsightsPage() {
             <div className="bg-red-50 dark:bg-red-500/10 rounded-2xl border border-red-200 dark:border-red-500/20 p-3">
               <div className="flex items-center gap-1 text-red-500 mb-1.5">
                 <TrendingDown size={13} />
-                <span className="text-xs font-medium">Spent</span>
+                <span className="text-xs font-medium">{t.spentLabel}</span>
               </div>
               <div
                 data-testid="insights-total-expense"
@@ -117,7 +121,7 @@ export default function InsightsPage() {
             >
               <div className={`flex items-center gap-1 mb-1.5 ${net >= 0 ? "text-primary" : "text-red-500"}`}>
                 <DollarSign size={13} />
-                <span className="text-xs font-medium">Net</span>
+                <span className="text-xs font-medium">{t.netLabel}</span>
               </div>
               <div
                 data-testid="insights-net"
@@ -129,13 +133,13 @@ export default function InsightsPage() {
           </div>
 
           <div className="bg-card rounded-2xl border border-card-border shadow-sm p-4">
-            <h2 className="font-semibold text-sm mb-4">Spending by Category</h2>
+            <h2 className="font-semibold text-sm mb-4">{t.spendingByCategory}</h2>
             <SpendingPieChart transactions={monthTransactions} />
           </div>
 
           {monthTransactions.length === 0 && (
             <div className="text-center py-8 text-muted-foreground text-sm">
-              No transactions for this month
+              {t.noTransactionsMonth}
             </div>
           )}
         </div>

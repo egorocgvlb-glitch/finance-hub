@@ -1,11 +1,13 @@
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { CATEGORY_COLORS, getCategorySpending, Transaction, formatCurrency } from "@/lib/storage";
+import { useLanguage } from "@/lib/LanguageContext";
 
 interface SpendingPieChartProps {
   transactions: Transaction[];
 }
 
 export function SpendingPieChart({ transactions }: SpendingPieChartProps) {
+  const { t } = useLanguage();
   const spending = getCategorySpending(transactions);
 
   const data = Object.entries(spending)
@@ -13,6 +15,7 @@ export function SpendingPieChart({ transactions }: SpendingPieChartProps) {
     .sort(([, a], [, b]) => b - a)
     .map(([name, value]) => ({
       name,
+      displayName: t.categories[name] ?? name,
       value,
       color: CATEGORY_COLORS[name as keyof typeof CATEGORY_COLORS] || "#94a3b8",
     }));
@@ -20,7 +23,7 @@ export function SpendingPieChart({ transactions }: SpendingPieChartProps) {
   if (data.length === 0) {
     return (
       <div className="text-center py-8 text-muted-foreground text-sm">
-        No expense data to display
+        {t.noExpenseData}
       </div>
     );
   }
@@ -45,7 +48,10 @@ export function SpendingPieChart({ transactions }: SpendingPieChartProps) {
             ))}
           </Pie>
           <Tooltip
-            formatter={(value: number) => [formatCurrency(value), "Spent"]}
+            formatter={(value: number, _name: string, props: { payload?: { displayName?: string } }) => [
+              formatCurrency(value),
+              props.payload?.displayName ?? _name,
+            ]}
             contentStyle={{
               borderRadius: "12px",
               border: "1px solid hsl(var(--border))",
@@ -65,7 +71,7 @@ export function SpendingPieChart({ transactions }: SpendingPieChartProps) {
                 className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                 style={{ backgroundColor: d.color }}
               />
-              <span className="text-sm text-muted-foreground">{d.name}</span>
+              <span className="text-sm text-muted-foreground">{d.displayName}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">

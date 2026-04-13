@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Budget, SavingsJar } from "@/lib/storage";
+import { useLanguage } from "@/lib/LanguageContext";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 interface BudgetSettingsProps {
   open: boolean;
@@ -27,6 +29,7 @@ export function BudgetSettings({
   onSaveBudget,
   onSaveSavingsJar,
 }: BudgetSettingsProps) {
+  const { t } = useLanguage();
   const [monthlyBudget, setMonthlyBudget] = useState(String(budget.monthly || ""));
   const [jarName, setJarName] = useState(savingsJar.name);
   const [jarGoal, setJarGoal] = useState(String(savingsJar.goal || ""));
@@ -35,7 +38,7 @@ export function BudgetSettings({
   const handleSave = () => {
     onSaveBudget({ monthly: parseFloat(monthlyBudget) || 0 });
     onSaveSavingsJar({
-      name: jarName.trim() || "Savings Goal",
+      name: jarName.trim() || t.savingsJar,
       goal: parseFloat(jarGoal) || 0,
       current: parseFloat(jarCurrent) || 0,
     });
@@ -46,16 +49,18 @@ export function BudgetSettings({
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-sm mx-auto rounded-2xl">
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold">Settings</DialogTitle>
+          <DialogTitle className="text-lg font-semibold">{t.settings}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-5">
           <div>
-            <h3 className="text-sm font-medium mb-3 text-muted-foreground uppercase tracking-wide">
-              Monthly Budget
-            </h3>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+                {t.monthlyBudget}
+              </h3>
+            </div>
             <div className="space-y-1.5">
-              <Label htmlFor="monthly-budget">Spending Limit</Label>
+              <Label htmlFor="monthly-budget">{t.spendingLimit}</Label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">$</span>
                 <Input
@@ -76,21 +81,21 @@ export function BudgetSettings({
 
           <div>
             <h3 className="text-sm font-medium mb-3 text-muted-foreground uppercase tracking-wide">
-              Savings Jar
+              {t.savingsJar}
             </h3>
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <Label htmlFor="jar-name">Jar Name</Label>
+                <Label htmlFor="jar-name">{t.jarName}</Label>
                 <Input
                   id="jar-name"
                   data-testid="input-jar-name"
-                  placeholder="e.g. Vacation Fund"
+                  placeholder={t.jarNamePlaceholder}
                   value={jarName}
                   onChange={(e) => setJarName(e.target.value)}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="jar-goal">Goal Amount</Label>
+                <Label htmlFor="jar-goal">{t.goalAmount}</Label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">$</span>
                   <Input
@@ -106,7 +111,7 @@ export function BudgetSettings({
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="jar-current">Current Amount Saved</Label>
+                <Label htmlFor="jar-current">{t.currentAmountSaved}</Label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">$</span>
                   <Input
@@ -124,12 +129,23 @@ export function BudgetSettings({
             </div>
           </div>
 
+          <div className="border-t border-border" />
+
+          <div>
+            <h3 className="text-sm font-medium mb-3 text-muted-foreground uppercase tracking-wide">
+              Language
+            </h3>
+            <div className="flex items-center gap-2">
+              <LanguageSwitcher />
+            </div>
+          </div>
+
           <div className="flex gap-2 pt-1">
             <Button variant="outline" className="flex-1" onClick={onClose} data-testid="btn-settings-cancel">
-              Cancel
+              {t.cancel}
             </Button>
             <Button className="flex-1" onClick={handleSave} data-testid="btn-settings-save">
-              Save Settings
+              {t.saveSettings}
             </Button>
           </div>
         </div>

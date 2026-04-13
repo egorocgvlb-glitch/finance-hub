@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { CATEGORIES, Category, TransactionType } from "@/lib/storage";
 import { TrendingUp, TrendingDown } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
 
 interface AddTransactionModalProps {
   open: boolean;
@@ -39,6 +40,7 @@ export function AddTransactionModal({
   defaultDate,
   defaultType = "expense",
 }: AddTransactionModalProps) {
+  const { t } = useLanguage();
   const [type, setType] = useState<TransactionType>(defaultType);
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
@@ -69,7 +71,7 @@ export function AddTransactionModal({
       <DialogContent className="max-w-sm mx-auto rounded-2xl">
         <DialogHeader>
           <DialogTitle className="text-lg font-semibold">
-            Add Transaction
+            {t.addTransaction}
           </DialogTitle>
         </DialogHeader>
 
@@ -85,7 +87,7 @@ export function AddTransactionModal({
               }`}
             >
               <TrendingDown size={15} />
-              Expense
+              {t.expense}
             </button>
             <button
               data-testid="btn-type-income"
@@ -97,12 +99,12 @@ export function AddTransactionModal({
               }`}
             >
               <TrendingUp size={15} />
-              Income
+              {t.income}
             </button>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="amount">Amount</Label>
+            <Label htmlFor="amount">{t.amount}</Label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">
                 $
@@ -122,11 +124,11 @@ export function AddTransactionModal({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">{t.description}</Label>
             <Input
               id="description"
               data-testid="input-description"
-              placeholder="What was this for?"
+              placeholder={t.descriptionPlaceholder}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
@@ -134,7 +136,7 @@ export function AddTransactionModal({
 
           {type === "expense" && (
             <div className="space-y-1.5">
-              <Label>Category</Label>
+              <Label>{t.category}</Label>
               <Select
                 value={category}
                 onValueChange={(v) => setCategory(v as Category)}
@@ -145,7 +147,7 @@ export function AddTransactionModal({
                 <SelectContent>
                   {CATEGORIES.map((c) => (
                     <SelectItem key={c} value={c}>
-                      {c}
+                      {t.categories[c] ?? c}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -154,7 +156,7 @@ export function AddTransactionModal({
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="date">Date</Label>
+            <Label htmlFor="date">{t.date}</Label>
             <Input
               id="date"
               data-testid="input-date"
@@ -171,14 +173,14 @@ export function AddTransactionModal({
               onClick={onClose}
               data-testid="btn-cancel"
             >
-              Cancel
+              {t.cancel}
             </Button>
             <Button
               className={`flex-1 ${type === "income" ? "bg-emerald-500 hover:bg-emerald-600" : ""}`}
               onClick={handleSubmit}
               data-testid="btn-submit-transaction"
             >
-              Add {type === "income" ? "Income" : "Expense"}
+              {type === "income" ? t.addIncome : t.addExpense}
             </Button>
           </div>
         </div>

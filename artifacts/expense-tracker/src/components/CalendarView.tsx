@@ -6,12 +6,14 @@ interface CalendarViewProps {
   transactions: Transaction[];
   selectedDate: string;
   onSelectDate: (date: string) => void;
+  locale?: string;
 }
 
 export function CalendarView({
   transactions,
   selectedDate,
   onSelectDate,
+  locale = "en-US",
 }: CalendarViewProps) {
   const today = new Date();
   const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
@@ -22,7 +24,7 @@ export function CalendarView({
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-  const monthName = viewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const monthName = viewDate.toLocaleDateString(locale, { month: "long", year: "numeric" });
 
   const transactionsByDate: Record<string, { income: number; expense: number }> = {};
   for (const t of transactions) {
@@ -111,13 +113,11 @@ export function CalendarView({
                   )}
                 </div>
               )}
-              {dayData && (
+              {dayData && dayData.expense > 0 && (
                 <div className="absolute bottom-0 left-0 right-0 px-0.5">
-                  {dayData.expense > 0 && (
-                    <div className={`text-[8px] truncate text-center leading-tight ${isSelected ? "text-white/70" : "text-red-500"}`}>
-                      -{formatCurrency(dayData.expense).replace("$", "$")}
-                    </div>
-                  )}
+                  <div className={`text-[8px] truncate text-center leading-tight ${isSelected ? "text-white/70" : "text-red-500"}`}>
+                    -{formatCurrency(dayData.expense).replace("$", "$")}
+                  </div>
                 </div>
               )}
             </button>

@@ -1,15 +1,17 @@
 import { Link, useLocation } from "wouter";
 import { CalendarDays, BarChart3, PiggyBank, List } from "lucide-react";
-
-const navItems = [
-  { href: "/", icon: CalendarDays, label: "Calendar" },
-  { href: "/transactions", icon: List, label: "All" },
-  { href: "/insights", icon: BarChart3, label: "Insights" },
-  { href: "/savings", icon: PiggyBank, label: "Savings" },
-];
+import { useLanguage } from "@/lib/LanguageContext";
 
 export function BottomNav() {
   const [location] = useLocation();
+  const { t } = useLanguage();
+
+  const navItems = [
+    { href: "/", icon: CalendarDays, label: t.navCalendar },
+    { href: "/transactions", icon: List, label: t.navAll },
+    { href: "/insights", icon: BarChart3, label: t.navInsights },
+    { href: "/savings", icon: PiggyBank, label: t.navSavings },
+  ];
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-card-border safe-bottom">
@@ -21,7 +23,7 @@ export function BottomNav() {
             <Link
               key={href}
               href={href}
-              data-testid={`nav-${label.toLowerCase()}`}
+              data-testid={`nav-${href === "/" ? "calendar" : href.slice(1)}`}
               className={`flex-1 flex flex-col items-center gap-1 py-3 text-xs font-medium transition-colors ${
                 isActive
                   ? "text-primary"

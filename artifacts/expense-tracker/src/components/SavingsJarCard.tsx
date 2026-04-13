@@ -1,10 +1,12 @@
 import { SavingsJar, formatCurrency } from "@/lib/storage";
+import { useLanguage } from "@/lib/LanguageContext";
 
 interface SavingsJarCardProps {
   jar: SavingsJar;
 }
 
 export function SavingsJarCard({ jar }: SavingsJarCardProps) {
+  const { t } = useLanguage();
   const percent = jar.goal > 0 ? Math.min((jar.current / jar.goal) * 100, 100) : 0;
   const remaining = Math.max(jar.goal - jar.current, 0);
 
@@ -24,7 +26,7 @@ export function SavingsJarCard({ jar }: SavingsJarCardProps) {
       <div className="flex items-start justify-between mb-3">
         <div>
           <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-0.5">
-            Savings Jar
+            {t.savingsJar}
           </div>
           <div className="font-semibold text-sm">{jar.name}</div>
         </div>
@@ -59,12 +61,12 @@ export function SavingsJarCard({ jar }: SavingsJarCardProps) {
         </div>
 
         <div className="flex justify-between text-xs text-muted-foreground">
-          <span>{Math.round(percent)}% saved</span>
+          <span>{t.percentSaved(Math.round(percent))}</span>
           {remaining > 0 && (
-            <span>{formatCurrency(remaining)} to go</span>
+            <span>{t.toGo(formatCurrency(remaining))}</span>
           )}
-          {remaining === 0 && (
-            <span className="text-emerald-500 font-medium">Goal reached!</span>
+          {remaining === 0 && jar.goal > 0 && (
+            <span className="text-emerald-500 font-medium">{t.goalReachedShort}</span>
           )}
         </div>
       </div>

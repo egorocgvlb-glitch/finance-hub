@@ -5,7 +5,6 @@ import { AddTransactionModal } from "@/components/AddTransactionModal";
 import { BudgetCard } from "@/components/BudgetCard";
 import { useTransactions } from "@/hooks/useTransactions";
 import {
-  formatDate,
   formatCurrency,
   toDateString,
   getBudget,
@@ -15,8 +14,12 @@ import {
 } from "@/lib/storage";
 import { Plus, Settings, TrendingUp, TrendingDown } from "lucide-react";
 import { BudgetSettings } from "@/components/BudgetSettings";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useLanguage } from "@/lib/LanguageContext";
+import { LOCALE_MAP } from "@/lib/i18n";
 
 export default function CalendarPage() {
+  const { t, language } = useLanguage();
   const today = toDateString(new Date());
   const [selectedDate, setSelectedDate] = useState(today);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -26,13 +29,13 @@ export default function CalendarPage() {
 
   const { transactions, add, remove } = useTransactions();
 
-  const dayTransactions = transactions.filter((t) => t.date === selectedDate);
+  const dayTransactions = transactions.filter((tr) => tr.date === selectedDate);
   const dayIncome = dayTransactions
-    .filter((t) => t.type === "income")
-    .reduce((s, t) => s + t.amount, 0);
+    .filter((tr) => tr.type === "income")
+    .reduce((s, tr) => s + tr.amount, 0);
   const dayExpense = dayTransactions
-    .filter((t) => t.type === "expense")
-    .reduce((s, t) => s + t.amount, 0);
+    .filter((tr) => tr.type === "expense")
+    .reduce((s, tr) => s + tr.amount, 0);
 
   const viewMonth = selectedDate
     ? new Date(selectedDate + "T00:00:00").getMonth()
@@ -51,17 +54,34 @@ export default function CalendarPage() {
     setSavingsJar(s);
   };
 
+  const locale = LOCALE_MAP[language];
+  const formattedDate = selectedDate
+    ? (() => {
+        const [y, m, d] = selectedDate.split("-").map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString(locale, {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+      })()
+    : "";
+
+  const headerMonthYear = new Date().toLocaleDateString(locale, {
+    month: "long",
+    year: "numeric",
+  });
+
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-md mx-auto pb-24">
         <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border px-4 py-3 flex items-center justify-between">
           <div>
-            <h1 className="text-lg font-bold">Expense Tracker</h1>
-            <p className="text-xs text-muted-foreground">
-              {new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-            </p>
+            <h1 className="text-lg font-bold">{t.appTitle}</h1>
+            <p className="text-xs text-muted-foreground">{headerMonthYear}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-1 items-center">
+            <LanguageSwitcher />
             <button
               data-testid="btn-open-settings"
               onClick={() => setShowSettings(true)}
@@ -75,7 +95,7 @@ export default function CalendarPage() {
               className="flex items-center gap-1.5 bg-primary text-primary-foreground px-3 py-2 rounded-xl text-sm font-medium hover:opacity-90 transition-opacity"
             >
               <Plus size={16} />
-              Add
+              {t.add}
             </button>
           </div>
         </div>
@@ -85,6 +105,7 @@ export default function CalendarPage() {
             transactions={transactions}
             selectedDate={selectedDate}
             onSelectDate={setSelectedDate}
+            locale={locale}
           />
 
           <BudgetCard
@@ -97,9 +118,7 @@ export default function CalendarPage() {
           {selectedDate && (
             <div className="bg-card rounded-2xl border border-card-border shadow-sm overflow-hidden">
               <div className="px-4 py-3 border-b border-border">
-                <div className="font-semibold text-sm mb-1">
-                  {formatDate(selectedDate)}
-                </div>
+                <div className="font-semibold text-sm mb-1">{formattedDate}</div>
                 {dayTransactions.length > 0 && (
                   <div className="flex gap-4">
                     {dayIncome > 0 && (

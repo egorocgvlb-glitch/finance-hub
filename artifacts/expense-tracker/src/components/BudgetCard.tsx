@@ -1,5 +1,7 @@
 import { Budget, formatCurrency, Transaction } from "@/lib/storage";
 import { AlertTriangle, CheckCircle } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
+import { LOCALE_MAP } from "@/lib/i18n";
 
 interface BudgetCardProps {
   budget: Budget;
@@ -9,12 +11,13 @@ interface BudgetCardProps {
 }
 
 export function BudgetCard({ budget, transactions, month, year }: BudgetCardProps) {
+  const { t, language } = useLanguage();
   const monthStr = String(month + 1).padStart(2, "0");
   const prefix = `${year}-${monthStr}`;
 
   const totalSpent = transactions
-    .filter((t) => t.type === "expense" && t.date.startsWith(prefix))
-    .reduce((sum, t) => sum + t.amount, 0);
+    .filter((tr) => tr.type === "expense" && tr.date.startsWith(prefix))
+    .reduce((sum, tr) => sum + tr.amount, 0);
 
   if (budget.monthly <= 0) {
     return (
@@ -23,11 +26,9 @@ export function BudgetCard({ budget, transactions, month, year }: BudgetCardProp
         className="bg-card rounded-2xl border border-card-border shadow-sm p-4"
       >
         <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
-          Monthly Budget
+          {t.monthlyBudget}
         </div>
-        <div className="text-sm text-muted-foreground">
-          No budget set. Tap settings to add one.
-        </div>
+        <div className="text-sm text-muted-foreground">{t.noBudgetSet}</div>
       </div>
     );
   }
@@ -37,6 +38,12 @@ export function BudgetCard({ budget, transactions, month, year }: BudgetCardProp
   const isOver = totalSpent > budget.monthly;
   const isWarning = percent >= 80 && !isOver;
 
+  const locale = LOCALE_MAP[language];
+  const monthLabel = new Date(year, month).toLocaleDateString(locale, {
+    month: "long",
+    year: "numeric",
+  });
+
   return (
     <div
       data-testid="budget-card"
@@ -45,11 +52,9 @@ export function BudgetCard({ budget, transactions, month, year }: BudgetCardProp
       <div className="flex items-start justify-between mb-3">
         <div>
           <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-0.5">
-            Monthly Budget
+            {t.monthlyBudget}
           </div>
-          <div className="font-semibold text-sm">
-            {new Date(year, month).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-          </div>
+          <div className="font-semibold text-sm">{monthLabel}</div>
         </div>
         {isOver ? (
           <AlertTriangle size={18} className="text-destructive mt-0.5" />
@@ -89,13 +94,13 @@ export function BudgetCard({ budget, transactions, month, year }: BudgetCardProp
         </div>
 
         <div className="flex justify-between text-xs text-muted-foreground">
-          <span>{Math.round(percent)}% used</span>
+          <span>{t.percentUsed(Math.round(percent))}</span>
           {isOver ? (
             <span className="text-destructive font-medium">
-              {formatCurrency(totalSpent - budget.monthly)} over
+              {t.overBudget(formatCurrency(totalSpent - budget.monthly))}
             </span>
           ) : (
-            <span>{formatCurrency(remaining)} left</span>
+            <span>{t.leftBudget(formatCurrency(remaining))}</span>
           )}
         </div>
       </div>
