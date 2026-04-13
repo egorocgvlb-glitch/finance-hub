@@ -9,7 +9,7 @@ import {
 import { Globe } from "lucide-react";
 
 export function LanguageSwitcher() {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const current = LANGUAGES.find((l) => l.code === language);
 
   return (
@@ -18,7 +18,7 @@ export function LanguageSwitcher() {
         <button
           data-testid="btn-language-switcher"
           className="flex items-center gap-1.5 p-2 rounded-xl hover:bg-muted transition-colors text-muted-foreground"
-          aria-label="Change language"
+          aria-label={t.changeLanguageLabel}
         >
           <Globe size={17} />
           <span className="text-sm font-medium leading-none">{current?.flag}</span>

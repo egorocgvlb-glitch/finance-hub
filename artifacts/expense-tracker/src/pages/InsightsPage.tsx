@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTransactions } from "@/hooks/useTransactions";
 import { SpendingPieChart } from "@/components/SpendingPieChart";
 import { formatCurrency } from "@/lib/storage";
-import { TrendingUp, TrendingDown, DollarSign } from "lucide-react";
+import { TrendingUp, TrendingDown, DollarSign, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { LOCALE_MAP } from "@/lib/i18n";
 
@@ -74,7 +74,7 @@ export default function InsightsPage() {
               data-testid="btn-prev-month-insights"
               className="p-1.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground"
             >
-              ←
+              <ChevronLeft size={18} />
             </button>
             <span className="font-semibold text-sm">{monthLabel}</span>
             <button
@@ -83,7 +83,7 @@ export default function InsightsPage() {
               disabled={isFuture}
               className="p-1.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground disabled:opacity-30"
             >
-              →
+              <ChevronRight size={18} />
             </button>
           </div>
 

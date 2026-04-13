@@ -85,6 +85,7 @@ export interface Translations {
 
   ofAmount: (amount: string) => string;
   languageLabel: string;
+  changeLanguageLabel: string;
 
   categories: Record<string, string>;
 }
@@ -158,6 +159,7 @@ const ru: Translations = {
 
   ofAmount: (amount) => `из ${amount}`,
   languageLabel: "Язык",
+  changeLanguageLabel: "Изменить язык",
 
   categories: {
     Groceries: "Продукты",
@@ -242,6 +244,7 @@ const en: Translations = {
 
   ofAmount: (amount) => `of ${amount}`,
   languageLabel: "Language",
+  changeLanguageLabel: "Change language",
 
   categories: {
     Groceries: "Groceries",
@@ -326,6 +329,7 @@ const ka: Translations = {
 
   ofAmount: (amount) => `${amount}-დან`,
   languageLabel: "ენა",
+  changeLanguageLabel: "ენის შეცვლა",
 
   categories: {
     Groceries: "პროდუქტები",
@@ -410,6 +414,7 @@ const es: Translations = {
 
   ofAmount: (amount) => `de ${amount}`,
   languageLabel: "Idioma",
+  changeLanguageLabel: "Cambiar idioma",
 
   categories: {
     Groceries: "Abarrotes",
@@ -494,6 +499,7 @@ const de: Translations = {
 
   ofAmount: (amount) => `von ${amount}`,
   languageLabel: "Sprache",
+  changeLanguageLabel: "Sprache ändern",
 
   categories: {
     Groceries: "Lebensmittel",
